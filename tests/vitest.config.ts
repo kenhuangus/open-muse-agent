@@ -1,0 +1,19 @@
+import { defineConfig } from "vitest/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+export default defineConfig({
+  test: {
+    include: ["tests/unit/**/*.test.ts"],
+    environment: "node",
+    passWithNoTests: false,
+  },
+  resolve: {
+    alias: {
+      "@open-muse/shared": path.join(root, "packages/shared/src/index.ts"),
+      "@open-muse/sentinel/policy": path.join(root, "services/sentinel/src/policy.ts"),
+    },
+  },
+});

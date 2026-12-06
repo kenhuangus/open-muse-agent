@@ -1,0 +1,19 @@
+import { defineConfig } from "vitest/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+export default defineConfig({
+  test: {
+    include: ["tests/integration/**/*.test.ts"],
+    environment: "node",
+    passWithNoTests: false,
+    testTimeout: 30_000,
+  },
+  resolve: {
+    alias: {
+      "@open-muse/shared": path.join(root, "packages/shared/src/index.ts"),
+    },
+  },
+});

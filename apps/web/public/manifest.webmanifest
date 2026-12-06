@@ -1,0 +1,10 @@
+{
+  "name": "Open-Muse",
+  "short_name": "Open-Muse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "description": "Self-hosted personal agent PWA",
+  "icons": []
+}

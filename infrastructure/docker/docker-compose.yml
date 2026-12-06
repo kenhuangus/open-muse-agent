@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: openmuse
+      POSTGRES_PASSWORD: openmuse
+      POSTGRES_DB: open_muse_agent
+    ports:
+      - "5433:5432"
+    volumes:
+      - openmuse_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openmuse -d open_muse_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    platform: linux/amd64
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  opa:
+    image: openpolicyagent/opa:latest
+    platform: linux/arm64
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - /policies
+    volumes:
+      - ../policies:/policies:ro
+    ports:
+      - "8181:8181"
+
+  sentinel:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.sentinel
+    platform: linux/arm64
+    environment:
+      SENTINEL_PORT: 8788
+      OPEN_MUSE_EMERGENCY_STOP: "false"
+      OPEN_MUSE_OFFLINE_MODE: "false"
+    ports:
+      - "8788:8788"
+    depends_on:
+      opa:
+        condition: service_started
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    platform: linux/arm64
+    environment:
+      DATABASE_URL: postgresql://openmuse:openmuse@postgres:5432/open_muse_agent
+      REDIS_URL: redis://redis:6379
+      SENTINEL_URL: http://sentinel:8788
+      OPEN_MUSE_API_PORT: 8787
+      OPEN_MUSE_WEB_ORIGIN: http://localhost:3000
+      LLM_BASE_URL: http://host.docker.internal:8080/v1
+      LLM_API_KEY: dummy
+      LLM_MODEL_ID: inkling-2-mini-pi
+    ports:
+      - "8787:8787"
+    volumes:
+      - openmuse_artifacts:/app/data/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sentinel:
+        condition: service_started
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+    platform: linux/arm64
+    environment:
+      NEXT_PUBLIC_OPEN_MUSE_API_URL: http://localhost:8787
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  openmuse_pg:
+  openmuse_artifacts:

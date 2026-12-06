@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+data/
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.DS_Store
+playwright-report/
+test-results/
+playwright-report/
+tests/e2e/report/
+data/artifacts-e2e/
+.pnpm-store/
