@@ -130,6 +130,9 @@ OPEN_MUSE_SPARK_TEST=1 pnpm test:spark
 
 ---
 
-## Cursor goal
+## Cursor goals (Phases B–F)
 
-Long-running goal registered: **full Open-Muse PRD delivery** — implement all phases above; update this file and `functional-parity.md` each merge.
+- **Phase A:** complete (merged PR #1).
+- **Active long-running goal:** Phases **B → F** per `docs/PHASE_GOALS.md` — each phase must pass its **phase test gate** before merge; update `functional-parity.md` with evidence.
+
+Recommended pull order: **B** → **C** (+ partial **E** credentials/OPA) → **E** (ops) → **D** → **F** sign-off.

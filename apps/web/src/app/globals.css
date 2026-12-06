@@ -1,6 +1,7 @@
 :root {
   color-scheme: dark;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-inter, "Inter"), system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
 
   --bg-root: #0c0d10;
   --bg-sidebar: #101218;
@@ -386,6 +387,13 @@ a {
   letter-spacing: -0.02em;
 }
 
+.chat-header-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
 .chat-thread {
   flex: 1;
   overflow-y: auto;
@@ -541,8 +549,72 @@ a {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.65rem;
   box-shadow: var(--shadow-soft);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.composer--listening {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-soft);
+}
+
+.composer-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-bottom: 0.15rem;
+}
+
+.composer-tool {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  cursor: pointer;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.composer-tool:hover {
+  background: var(--bg-hover);
+}
+
+.composer-tool--active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.voice-listening-hint {
+  font-size: 0.82rem;
+  color: var(--accent);
+  margin: 0 0 0.5rem 0.25rem;
+}
+
+.voice-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.voice-banner-dismiss {
+  font: inherit;
+  font-size: 0.8rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 .composer .textarea {

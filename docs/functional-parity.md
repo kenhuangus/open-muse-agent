@@ -22,7 +22,7 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-14 | Business intelligence Space | **planned** | — |
 | FP-15 | Build web application | **planned** | — |
 | FP-16 | Teach new workflow (skill) | **partial** | `@open-muse/skills` loader; no user teach API |
-| FP-17 | Voice conversation | **planned** | — |
+| FP-17 | Voice conversation | **partial** | Browser mic + read-aloud in chat; `apps/web/src/lib/voice.ts`; server STT/TTS in Phase D5 |
 | FP-18 | Uploaded image analysis | **planned** | — |
 | FP-19 | Generate podcast | **planned** | — |
 | FP-20 | Smart-home device | **planned** | — |
@@ -43,6 +43,7 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | --- | --- | --- |
 | Open-Muse naming (not Open-Must) | **implemented** | `@open-muse/*`, `OPEN_MUSE_*` |
 | Muse/Grok-style UI | **implemented** | `apps/web` chat shell |
+| Professional UI + voice I/O | **partial** | Polished composer, mic + read-aloud; `tests/unit/voice-prefs.test.ts` |
 | Talk to agent on Spark Inkling | **implemented** | `/api/v1/agent/chat`, LLM probe |
 | Full automated test gate | **implemented** | `make test` + `make test-e2e`; Spark optional `OPEN_MUSE_SPARK_TEST=1` |
 | Dev user `kenhuang` | **planned** | Phase E8 in implementation plan |

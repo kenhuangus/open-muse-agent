@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, apiPost } from "@/lib/api";
+import { loadVoicePrefs } from "@/lib/voice";
+import { useVoiceChat } from "@/hooks/useVoiceChat";
 
 type LlmHealth = {
   reachable: boolean;
@@ -29,6 +31,7 @@ export function AgentConsole() {
   const [chatLoading, setChatLoading] = useState(false);
   const [llm, setLlm] = useState<LlmHealth | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
+  const speakReplyRef = useRef<(text: string) => void>(() => {});
 
   const refreshLlm = useCallback(async () => {
     try {
@@ -39,6 +42,44 @@ export function AgentConsole() {
     }
   }, []);
 
+  const sendChat = useCallback(
+    async (messageRaw?: string) => {
+      const message = (messageRaw ?? chatInput).trim();
+      if (!message || chatLoading) return;
+      setChatLoading(true);
+      setChatInput("");
+      setChatLog((prev) => [...prev, { role: "user", text: message }]);
+      try {
+        const res = await apiPost<{ reply: string; modelId: string; source?: string }>(
+          "/api/v1/agent/chat",
+          { message }
+        );
+        setChatLog((prev) => [...prev, { role: "agent", text: res.reply }]);
+        speakReplyRef.current(res.reply);
+        void refreshLlm();
+      } catch (err) {
+        const text = err instanceof Error ? err.message : String(err);
+        setChatLog((prev) => [...prev, { role: "agent", text }]);
+      } finally {
+        setChatLoading(false);
+      }
+    },
+    [chatInput, chatLoading, refreshLlm]
+  );
+
+  const onTranscript = useCallback(
+    (text: string, isFinal: boolean) => {
+      setChatInput(text);
+      if (isFinal && loadVoicePrefs().autoSendAfterListen) {
+        void sendChat(text);
+      }
+    },
+    [sendChat]
+  );
+
+  const voice = useVoiceChat({ onTranscript });
+  speakReplyRef.current = voice.speakReply;
+
   useEffect(() => {
     void refreshLlm();
   }, [refreshLlm]);
@@ -47,6 +88,19 @@ export function AgentConsole() {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [chatLog, chatLoading]);
+
+  function onComposerSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    voice.stopListening();
+    void sendChat();
+  }
+
+  function onComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void sendChat();
+    }
+  }
 
   async function submitTask(e: React.FormEvent) {
     e.preventDefault();
@@ -67,43 +121,13 @@ export function AgentConsole() {
     }
   }
 
-  async function sendChat(messageRaw?: string) {
-    const message = (messageRaw ?? chatInput).trim();
-    if (!message || chatLoading) return;
-    setChatLoading(true);
-    setChatInput("");
-    setChatLog((prev) => [...prev, { role: "user", text: message }]);
-    try {
-      const res = await apiPost<{ reply: string; modelId: string; source?: string }>(
-        "/api/v1/agent/chat",
-        { message }
-      );
-      setChatLog((prev) => [...prev, { role: "agent", text: res.reply }]);
-      void refreshLlm();
-    } catch (err) {
-      const text = err instanceof Error ? err.message : String(err);
-      setChatLog((prev) => [...prev, { role: "agent", text }]);
-    } finally {
-      setChatLoading(false);
-    }
-  }
-
-  function onComposerSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    void sendChat();
-  }
-
-  function onComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      void sendChat();
-    }
-  }
-
   return (
     <div className="chat-root">
       <header className="chat-header">
-        <h1>Personal agent</h1>
+        <div>
+          <h1>Personal agent</h1>
+          <p className="chat-header-sub">Chat, voice, and background tasks on your Spark</p>
+        </div>
         {llm && (
           <span
             className={`badge ${llm.reachable ? "badge--ok" : "badge--err"}`}
@@ -122,8 +146,8 @@ export function AgentConsole() {
           <div className="chat-welcome">
             <h2>Hi, I&apos;m Open-Muse</h2>
             <p>
-              Your local agent on DGX Spark. Ask anything, plan work, or open long-running tasks
-              when you need tools and memory.
+              Your local agent on DGX Spark. Type or use the microphone, listen to replies with
+              read-aloud, and open background tasks when you need tools and memory.
             </p>
             <div className="chip-row">
               {SUGGESTIONS.map((s) => (
@@ -163,7 +187,47 @@ export function AgentConsole() {
       </div>
 
       <div className="composer-wrap">
-        <form className="composer" onSubmit={onComposerSubmit}>
+        {voice.voiceError && (
+          <div className="voice-banner" role="alert">
+            {voice.voiceError}
+            <button type="button" className="voice-banner-dismiss" onClick={voice.clearVoiceError}>
+              Dismiss
+            </button>
+          </div>
+        )}
+        {voice.listening && (
+          <p className="voice-listening-hint" role="status">
+            Listening… speak now. Tap the microphone again to stop.
+          </p>
+        )}
+
+        <form className={`composer ${voice.listening ? "composer--listening" : ""}`} onSubmit={onComposerSubmit}>
+          <div className="composer-tools" aria-label="Voice controls">
+            {voice.canListen && (
+              <button
+                type="button"
+                className={`composer-tool ${voice.listening ? "composer-tool--active" : ""}`}
+                onClick={voice.toggleListening}
+                aria-label={voice.listening ? "Stop listening" : "Start voice input"}
+                aria-pressed={voice.listening}
+                title="Voice input"
+              >
+                <span aria-hidden>🎤</span>
+              </button>
+            )}
+            {voice.canSpeak && (
+              <button
+                type="button"
+                className={`composer-tool ${voice.prefs.speakReplies ? "composer-tool--active" : ""}`}
+                onClick={voice.toggleSpeakReplies}
+                aria-label={voice.prefs.speakReplies ? "Disable read aloud" : "Enable read aloud"}
+                aria-pressed={voice.prefs.speakReplies}
+                title="Read replies aloud"
+              >
+                <span aria-hidden>🔊</span>
+              </button>
+            )}
+          </div>
           <textarea
             className="textarea"
             value={chatInput}
