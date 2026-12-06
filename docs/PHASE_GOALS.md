@@ -4,6 +4,17 @@
 
 **Rule:** A phase is **done** only when every deliverable in that phase has code **and** its phase test gate is green. Update `functional-parity.md` with evidence links before merge.
 
+### Default ship protocol (every phase)
+
+When a phase’s test gate is **fully green** and defects are fixed:
+
+1. `pnpm build && pnpm db:migrate && pnpm test && pnpm test:e2e` (add `OPEN_MUSE_SPARK_TEST=1 pnpm test:spark` on Spark when LLM paths changed).
+2. Update `docs/functional-parity.md` and `docs/STATUS.md`.
+3. Branch `feat/phase-<letter>-<short-name>` → commit (human author only, no agent trailers) → `git push` → open PR → **`gh pr merge`** into `main` → delete branch.
+4. Do **not** leave a phase “done” only on disk; **GitHub `main` is the default delivery surface** for each completed phase.
+
+Incremental work **inside** a phase may use smaller PRs, but the phase is not complete until the full gate above passes and merges once (or a final merge PR closes the phase).
+
 ## Cross-cutting — Professional UI & voice (ongoing)
 
 | ID | Deliverable | Notes |

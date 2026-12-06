@@ -15,6 +15,10 @@ export function loadConfig() {
     databaseUrl,
     redisUrl: process.env.REDIS_URL ?? "redis://localhost:6379",
     sentinelUrl: process.env.SENTINEL_URL ?? "http://localhost:8788",
+    browserServiceUrl:
+      process.env.OPEN_MUSE_BROWSER_URL?.trim() ||
+      process.env.BROWSER_SERVICE_URL?.trim() ||
+      undefined,
     llmBaseUrl:
       process.env.SPARK_LLM_BASE_URL?.trim() ||
       process.env.LLM_BASE_URL ||

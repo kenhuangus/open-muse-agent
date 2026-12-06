@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { createBrowserNavigateTool } from "./browser-tool.js";
 
 export type SentinelEvaluateFn = (
   request: ToolActionRequest
@@ -30,6 +31,8 @@ export interface AgentRuntimeConfig {
   agentId?: string;
   taskId?: string;
   systemPromptSuffix?: string;
+  /** Playwright browser service, e.g. http://127.0.0.1:8790 */
+  browserServiceUrl?: string;
 }
 
 export interface AgentRunResult {
@@ -184,6 +187,18 @@ export class OpenMuseAgentRuntime {
       );
     }
 
+    const customTools = [httpFetchTool];
+    if (this.config.browserServiceUrl) {
+      customTools.push(
+        createBrowserNavigateTool({
+          browserBaseUrl: this.config.browserServiceUrl,
+          userId,
+          agentId,
+          taskId,
+        })
+      );
+    }
+
     const { session } = await createAgentSession({
       cwd: this.config.cwd,
       agentDir,
@@ -191,7 +206,7 @@ export class OpenMuseAgentRuntime {
       model,
       thinkingLevel: this.config.thinkingLevel ?? "high",
       sessionManager: SessionManager.inMemory(),
-      customTools: [httpFetchTool],
+      customTools,
       noTools: "builtin",
     });
 

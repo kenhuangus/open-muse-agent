@@ -33,10 +33,25 @@ Lead merges sub-agent output, runs `pnpm build`, and fixes cross-package TypeScr
 
 UI → API → Pi runtime → Postgres → task worker → Sentinel → one external tool → artifact storage. Expand only after tests pass for that path.
 
+## Phase delivery (default)
+
+Work from **`docs/PHASE_GOALS.md`** (Phases B→F). **Ship each completed phase to GitHub `main` by default** — do not stop at local-only.
+
+When **every** deliverable in a phase passes that phase’s test gate:
+
+1. Run `pnpm build`, `pnpm db:migrate`, `pnpm test`, `pnpm test:e2e` (and `OPEN_MUSE_SPARK_TEST=1 pnpm test:spark` on Spark when chat/LLM changed).
+2. Fix all failures before merge.
+3. Update `docs/functional-parity.md` and `docs/STATUS.md`.
+4. `feat/phase-<letter>-…` → commit (no agent trailers) → push → `gh pr create` → **`gh pr merge --merge --delete-branch`**.
+5. Sync local `main` with `git pull origin main`.
+
+In-progress work inside a phase may land as smaller PRs; treat the phase as **closed** only after the full gate passes and the phase merge is on `main`.
+
 ## Commands
 
 ```bash
 pnpm install && pnpm build && pnpm test
 pnpm db:migrate
+pnpm test:e2e
 pnpm dev
 ```

@@ -34,6 +34,19 @@ describe("@open-muse/sentinel/policy re-export", () => {
     expect(r.decision).toBe("DENY");
   });
 
+  it("denies browser file: URLs (B5)", () => {
+    const r = evaluatePolicy(
+      baseReq({
+        toolId: "openmuse_browser",
+        actionType: "browser_navigate",
+        targetResource: "file:///tmp/x",
+        requiredCapabilities: ["browser:automation"],
+      }),
+      { offlineMode: false, auditLogId: "file" }
+    );
+    expect(r.decision).toBe("DENY");
+  });
+
   it("denies spend above limit (FP-23)", () => {
     vi.stubEnv("OPEN_MUSE_SPEND_LIMIT_CENTS", "1000");
     const r = evaluatePolicy(
