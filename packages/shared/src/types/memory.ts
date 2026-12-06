@@ -43,6 +43,8 @@ export interface MemorySearchQuery {
   minConfidence?: number;
   vectorWeight?: number;
   textWeight?: number;
+  /** When true, exclude memories whose source.trusted is false (FP-24 quarantine). */
+  trustedOnly?: boolean;
 }
 
 export interface MemorySearchResult {

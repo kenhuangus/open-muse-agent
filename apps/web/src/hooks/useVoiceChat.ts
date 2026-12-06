@@ -21,9 +21,12 @@ export function useVoiceChat(options: {
   });
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  // Defer browser capability checks until after mount to avoid SSR/client HTML mismatch (React #418).
+  const [mounted, setMounted] = useState(false);
   const recRef = useRef<ReturnType<typeof createSpeechRecognition>>(null);
 
   useEffect(() => {
+    setMounted(true);
     setPrefs(loadVoicePrefs());
   }, []);
 
@@ -116,8 +119,8 @@ export function useVoiceChat(options: {
     prefs,
     listening,
     voiceError,
-    canListen: speechRecognitionSupported(),
-    canSpeak: speechSynthesisSupported(),
+    canListen: mounted && speechRecognitionSupported(),
+    canSpeak: mounted && speechSynthesisSupported(),
     toggleListening,
     stopListening,
     toggleSpeakReplies,

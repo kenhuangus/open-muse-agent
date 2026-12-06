@@ -15,6 +15,13 @@ export {
 } from "./sandbox.js";
 export type { SandboxConnectionProbe } from "./sandbox.js";
 
+export {
+  GMAIL_SANDBOX_INBOX,
+  summarizeGmailSandbox,
+  draftCalendarInvite,
+  validateMcpImportConfig,
+} from "./sandbox-fixtures.js";
+
 export type {
   ConnectorDefinition,
   ConnectorTestOptions,

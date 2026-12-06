@@ -44,6 +44,13 @@ export function ConnectorsPanel() {
       title="Connectors"
       lead="Built-in integration contracts. Disable to block API test and future agent use."
     >
+      <div className="card" style={{ marginBottom: "1rem" }} data-testid="sandbox-banner">
+        <strong>Sandbox mode</strong>
+        <p className="muted" style={{ margin: "0.35rem 0 0", fontSize: "0.9rem" }}>
+          Gmail and Calendar demos use local fixtures until OAuth credentials are configured.
+          Live tokens stay isolated from the model.
+        </p>
+      </div>
       {error && <p className="err">{error}</p>}
       <ul className="card-list">
         {rows.map((row) => (

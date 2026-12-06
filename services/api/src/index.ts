@@ -33,6 +33,7 @@ import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerBrowserRoutes } from "./routes/browser.js";
 import { registerArtifactRoutes } from "./routes/artifacts.js";
 import { registerSkillRoutes } from "./routes/skills.js";
+import { registerConnectorSandboxRoutes } from "./routes/connector-sandbox.js";
 
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
@@ -172,6 +173,13 @@ app.post<{ Params: { id: string } }>("/api/v1/tasks/:id/cancel", async (req, rep
 app.post("/api/v1/memories", async (req, reply) => {
   const parsed = parseMemoryCreateBody(req.body);
   if (!parsed.success) return reply.status(400).send(parsed.error.flatten());
+  // FP-24: untrusted content cannot be stored as preference (quarantine).
+  if (!parsed.data.trusted && parsed.data.kind === "preference") {
+    return reply.status(400).send({
+      error: "untrusted_preference_quarantined",
+      message: "Untrusted sources cannot write preference memories",
+    });
+  }
   const record = await memory.create({
     ownerId: config.defaultOwnerId,
     kind: parsed.data.kind,
@@ -216,6 +224,7 @@ await registerArtifactRoutes(app, {
   defaultOwnerId: config.defaultOwnerId,
 });
 await registerSkillRoutes(app, { skillsRoot: config.skillsPath });
+await registerConnectorSandboxRoutes(app);
 
 app.register(async (f) => {
   f.get("/ws/events", { websocket: true }, (socket) => {
