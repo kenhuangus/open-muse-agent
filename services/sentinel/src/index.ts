@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import type { ToolActionRequest, ToolActionResponse } from "@open-muse/shared";
 import { evaluatePolicy } from "./policy.js";
+import { defaultAuditSink } from "./audit.js";
 import { randomUUID } from "node:crypto";
 
 const port = Number(process.env.SENTINEL_PORT ?? 8788);
@@ -18,10 +19,32 @@ app.get("/health", async () => ({
   offlineMode: envOfflineMode,
 }));
 
+app.get("/v1/audit", async (req) => {
+  const q = req.query as { limit?: string };
+  const limit = Math.min(Number(q.limit ?? 50), 200);
+  return { entries: await defaultAuditSink.list(limit) };
+});
+
 type EvaluateBody = {
   request?: ToolActionRequest;
   runtime?: { emergencyStop?: boolean; offlineMode?: boolean };
 } & ToolActionRequest;
+
+async function recordAudit(
+  toolReq: ToolActionRequest,
+  res: ToolActionResponse
+): Promise<void> {
+  await defaultAuditSink.append({
+    id: res.auditLogId,
+    requestId: toolReq.requestId,
+    toolId: toolReq.toolId,
+    actionType: toolReq.actionType,
+    decision: res.decision,
+    denialReason: res.denialReason,
+    targetResource: toolReq.targetResource,
+    createdAt: new Date().toISOString(),
+  });
+}
 
 app.post<{ Body: EvaluateBody }>("/v1/evaluate", async (req) => {
   const body = req.body;
@@ -38,10 +61,12 @@ app.post<{ Body: EvaluateBody }>("/v1/evaluate", async (req) => {
       denialReason: "Emergency stop active",
       auditLogId,
     };
+    await recordAudit(toolReq, res);
     req.log.warn({ auditLogId, tool: toolReq.toolId }, "emergency_stop_deny");
     return res;
   }
   const res = evaluatePolicy(toolReq, { offlineMode, auditLogId });
+  await recordAudit(toolReq, res);
   req.log.info({ auditLogId, decision: res.decision, tool: toolReq.toolId }, "policy_eval");
   return res;
 });

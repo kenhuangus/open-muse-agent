@@ -16,6 +16,7 @@
     "@open-muse/scheduler": "workspace:*",
     "@open-muse/agent-runtime": "workspace:*",
     "@open-muse/connectors": "workspace:*",
+    "@open-muse/credentials": "workspace:*",
     "@open-muse/memory": "workspace:*",
     "@open-muse/skills": "workspace:*",
     "@open-muse/shared": "workspace:*",

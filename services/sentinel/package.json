@@ -6,6 +6,14 @@
     "./policy": {
       "types": "./dist/policy.d.ts",
       "import": "./dist/policy.js"
+    },
+    "./audit": {
+      "types": "./dist/audit.d.ts",
+      "import": "./dist/audit.js"
+    },
+    "./opa": {
+      "types": "./dist/opa-bundle.d.ts",
+      "import": "./dist/opa-bundle.js"
     }
   },
   "scripts": {

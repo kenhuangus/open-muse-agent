@@ -84,6 +84,18 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/credentials:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.7
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/memory:
     dependencies:
       '@open-muse/shared':
@@ -145,6 +157,9 @@ importers:
       '@open-muse/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
+      '@open-muse/credentials':
+        specifier: workspace:*
+        version: link:../../packages/credentials
       '@open-muse/memory':
         specifier: workspace:*
         version: link:../../packages/memory

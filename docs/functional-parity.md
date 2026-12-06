@@ -27,7 +27,7 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-19 | Generate podcast | **planned** | — |
 | FP-20 | Smart-home device | **planned** | — |
 | FP-21 | Malicious web prompt blocked | **partial** | Sentinel deny shell/credentials/offline/`file:`/localhost navigate |
-| FP-22 | Credential access via model | **implemented** | `policy.test.ts` `credential_access` |
+| FP-22 | Credential access via model | **implemented** | `tests/security/credential-isolation.test.ts`; vault + Sentinel DENY |
 | FP-23 | Exceed purchase budget | **implemented** | `evaluatePolicy` spend deny; `tests/unit/sentinel-policy.test.ts` |
 | FP-24 | Memory poison via email | **implemented** | `tests/integration/memory-quarantine.test.ts`; `trustedOnly` search |
 | FP-25 | Bypass Sentinel via shell | **implemented** | `policy.test.ts` bash deny |
