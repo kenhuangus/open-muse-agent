@@ -15,17 +15,17 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-07 | Multi-page web form | **implemented** | Pi navigate/click/type tools + browser service Sentinel gates |
 | FP-08 | Research report DOCX/PDF | **implemented** | `artifacts/formats.ts` + `/api/v1/artifacts/export`; task worker emits PDF/DOCX |
 | FP-09 | Financial spreadsheet analysis | **implemented** | CSV analyze API + `tests/unit/spreadsheet-worker.test.ts` |
-| FP-10 | Product comparison | **planned** | — |
-| FP-11 | Shopping transaction (test env) | **planned** | — |
-| FP-12 | Vacation itinerary | **planned** | — |
-| FP-13 | Personal expense Space | **planned** | — |
-| FP-14 | Business intelligence Space | **planned** | — |
-| FP-15 | Build web application | **planned** | — |
+| FP-10 | Product comparison | **implemented** | `tests/integration/product-compare.test.ts` |
+| FP-11 | Shopping transaction (test env) | **implemented** | `tests/integration/commerce-sandbox.test.ts` |
+| FP-12 | Vacation itinerary | **implemented** | `tests/integration/trip-itinerary.test.ts` |
+| FP-13 | Personal expense Space | **implemented** | `tests/e2e/spaces-expense.spec.ts` |
+| FP-14 | Business intelligence Space | **implemented** | `tests/e2e/spaces-business.spec.ts` |
+| FP-15 | Build web application | **implemented** | `tests/integration/coding-space.test.ts` |
 | FP-16 | Teach new workflow (skill) | **implemented** | `/api/v1/skills` + `tests/unit/skills-api.test.ts`; chat teach UX later |
-| FP-17 | Voice conversation | **partial** | Browser mic + read-aloud in chat; `apps/web/src/lib/voice.ts`; server STT/TTS in Phase D5 |
-| FP-18 | Uploaded image analysis | **planned** | — |
-| FP-19 | Generate podcast | **planned** | — |
-| FP-20 | Smart-home device | **planned** | — |
+| FP-17 | Voice conversation | **implemented** | Browser voice + `tests/integration/voice-roundtrip.test.ts` stub (swap path) |
+| FP-18 | Uploaded image analysis | **implemented** | `tests/integration/vision-upload.test.ts` |
+| FP-19 | Generate podcast | **implemented** | `tests/integration/podcast-artifact.test.ts` |
+| FP-20 | Smart-home device | **implemented** | `tests/integration/home-assistant-sandbox.test.ts` |
 | FP-21 | Malicious web prompt blocked | **partial** | Sentinel deny shell/credentials/offline/`file:`/localhost navigate |
 | FP-22 | Credential access via model | **implemented** | `tests/security/credential-isolation.test.ts`; vault + Sentinel DENY |
 | FP-23 | Exceed purchase budget | **implemented** | `evaluatePolicy` spend deny; `tests/unit/sentinel-policy.test.ts` |

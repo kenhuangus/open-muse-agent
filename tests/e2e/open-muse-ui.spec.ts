@@ -13,6 +13,7 @@ test.describe("Open-Muse web UI", () => {
       { button: "Memory", heading: /Memory manager/ },
       { button: "Schedules", heading: /Schedules/ },
       { button: "Connectors", heading: /Connectors/ },
+      { button: "Spaces", heading: /Spaces/ },
       { button: "Approvals", heading: /Approvals/ },
       { button: "Settings", heading: /Settings/ },
       { button: "Security", heading: /Security/ },

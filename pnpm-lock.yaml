@@ -71,6 +71,12 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/coding-space:
+    devDependencies:
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/connectors:
     dependencies:
       '@open-muse/shared':
@@ -166,6 +172,9 @@ importers:
       '@open-muse/scheduler':
         specifier: workspace:*
         version: link:../scheduler
+      '@open-muse/sentinel':
+        specifier: workspace:*
+        version: link:../sentinel
       '@open-muse/shared':
         specifier: workspace:*
         version: link:../../packages/shared
