@@ -1,0 +1,16 @@
+[Unit]
+Description=Open-Muse Sentinel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openmuse
+WorkingDirectory=/opt/open-muse
+EnvironmentFile=-/etc/open-muse/open-muse.env
+ExecStart=/usr/bin/node services/sentinel/dist/index.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

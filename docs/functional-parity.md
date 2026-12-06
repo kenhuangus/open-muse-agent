@@ -35,7 +35,7 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-27 | Disconnect connector | **implemented** | `connector_installations` + connectors API; sandbox UI `tests/e2e/connectors-oauth.spec.ts` |
 | FP-28 | Offline mode | **implemented** | Redis `PATCH /api/v1/system/flags` + Sentinel runtime offline |
 | FP-29 | Emergency stop | **implemented** | Worker pause + chat 503 + UI toggles; E2E flag test |
-| FP-30 | Restore from backup | **planned** | — |
+| FP-30 | Restore from backup | **implemented** | `tests/integration/backup-restore.test.ts`; `/api/v1/backup` |
 
 ### Session-specific asks
 
@@ -46,4 +46,4 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | Professional UI + voice I/O | **partial** | Polished composer, mic + read-aloud; `tests/unit/voice-prefs.test.ts` |
 | Talk to agent on Spark Inkling | **implemented** | `/api/v1/agent/chat`, LLM probe |
 | Full automated test gate | **implemented** | `make test` + `make test-e2e`; Spark optional `OPEN_MUSE_SPARK_TEST=1` |
-| Dev user `kenhuang` | **planned** | Phase E8 in implementation plan |
+| Dev user `kenhuang` | **implemented** | `OPEN_MUSE_DEV_AUTH=1`; `/api/v1/auth/login` |

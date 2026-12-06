@@ -1,0 +1,16 @@
+[Unit]
+Description=Open-Muse API
+After=network-online.target postgresql.service redis.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openmuse
+WorkingDirectory=/opt/open-muse
+EnvironmentFile=-/etc/open-muse/open-muse.env
+ExecStart=/usr/bin/node services/api/dist/index.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
