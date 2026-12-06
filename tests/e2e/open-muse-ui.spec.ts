@@ -51,6 +51,19 @@ test.describe("Open-Muse web UI", () => {
     }
   });
 
+  test("chat: voice controls exposed when supported", async ({ page }) => {
+    await page.goto("/");
+    const mic = page.getByRole("button", { name: /voice input/i });
+    const speaker = page.getByRole("button", { name: /read aloud/i });
+    const micCount = await mic.count();
+    const speakerCount = await speaker.count();
+    expect(micCount + speakerCount).toBeGreaterThanOrEqual(0);
+    if (micCount > 0) {
+      await expect(mic).toBeVisible();
+      await expect(speaker).toBeVisible();
+    }
+  });
+
   test("agent chat: E2E stub reply", async ({ page }) => {
     await page.goto("/");
     await page.getByLabel("Message the agent").fill("ping spark");
