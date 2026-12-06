@@ -8,6 +8,7 @@ import { createSentinelClient } from "../lib/sentinel-client.js";
 import { EventBus } from "../lib/event-bus.js";
 import { TaskRepository } from "../tasks/task-repository.js";
 import { writeArtifactMarkdown } from "../artifacts/store.js";
+import { writeArtifactDocx, writeArtifactPdf } from "../artifacts/formats.js";
 import { TASK_QUEUE, bullmqOpts } from "@open-muse/scheduler";
 import { probeLlmHealth } from "../lib/llm-probe.js";
 import type { SystemFlags } from "../lib/system-flags.js";
@@ -86,16 +87,35 @@ export function startTaskWorker(deps: {
           title: `${task.title} — outcome`,
           markdown: `# ${task.title}\n\n${stub}\n`,
         });
+        const pdf = await writeArtifactPdf({
+          basePath: deps.config.artifactPath,
+          ownerId,
+          taskId,
+          title: `${task.title} — PDF`,
+          body: stub,
+        });
+        const docx = await writeArtifactDocx({
+          basePath: deps.config.artifactPath,
+          ownerId,
+          taskId,
+          title: `${task.title} — DOCX`,
+          body: stub,
+        });
         await tasks.updateState(taskId, ownerId, {
           state: "COMPLETED",
           plan: [{ id: "plan-1", description: "E2E stub run", status: "done" }],
-          intermediateResults: { artifactId: artifact.id, e2e: true },
+          intermediateResults: {
+            artifactId: artifact.id,
+            pdfId: pdf.id,
+            docxId: docx.id,
+            e2e: true,
+          },
           outcome: stub,
           completedAt: new Date().toISOString(),
         });
         await events.publish({
           type: "task.completed",
-          payload: { taskId, artifactId: artifact.id, e2e: true },
+          payload: { taskId, artifactId: artifact.id, pdfId: pdf.id, docxId: docx.id, e2e: true },
           userId: ownerId,
           taskId,
         });
@@ -146,6 +166,20 @@ export function startTaskWorker(deps: {
           title: `${task.title} — outcome`,
           markdown: `# ${task.title}\n\n${result.text}\n`,
         });
+        const pdf = await writeArtifactPdf({
+          basePath: deps.config.artifactPath,
+          ownerId,
+          taskId,
+          title: `${task.title} — PDF`,
+          body: result.text,
+        });
+        const docx = await writeArtifactDocx({
+          basePath: deps.config.artifactPath,
+          ownerId,
+          taskId,
+          title: `${task.title} — DOCX`,
+          body: result.text,
+        });
 
         const completed = (await tasks.updateState(taskId, ownerId, {
           state: "COMPLETED",
@@ -160,7 +194,11 @@ export function startTaskWorker(deps: {
             success: true,
             summary: t.summary,
           })),
-          intermediateResults: { artifactId: artifact.id },
+          intermediateResults: {
+            artifactId: artifact.id,
+            pdfId: pdf.id,
+            docxId: docx.id,
+          },
           outcome: result.text.slice(0, 8000),
           completedAt: new Date().toISOString(),
         }))!;
@@ -168,7 +206,7 @@ export function startTaskWorker(deps: {
         await tasks.saveCheckpoint(completed);
         await events.publish({
           type: "task.completed",
-          payload: { taskId, artifactId: artifact.id },
+          payload: { taskId, artifactId: artifact.id, pdfId: pdf.id, docxId: docx.id },
           userId: ownerId,
           taskId,
         });

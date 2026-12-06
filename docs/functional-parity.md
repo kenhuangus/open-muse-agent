@@ -12,9 +12,9 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-04 | Weekly research schedule | **implemented** | Schedules UI + `tests/e2e/open-muse-ui.spec.ts` cron create |
 | FP-05 | Review unread email | **planned** | Gmail connector sandbox only |
 | FP-06 | Meeting with participants | **planned** | Calendar connector stub |
-| FP-07 | Multi-page web form | **partial** | `services/browser`; not wired to Pi runtime |
-| FP-08 | Research report DOCX/PDF | **planned** | Markdown artifacts only |
-| FP-09 | Financial spreadsheet analysis | **planned** | — |
+| FP-07 | Multi-page web form | **partial** | Browser service + Pi `openmuse_browser_navigate`; form automation still thin |
+| FP-08 | Research report DOCX/PDF | **implemented** | `artifacts/formats.ts` + `/api/v1/artifacts/export`; task worker emits PDF/DOCX |
+| FP-09 | Financial spreadsheet analysis | **partial** | CSV analyze API + `tests/unit/spreadsheet-worker.test.ts` |
 | FP-10 | Product comparison | **planned** | — |
 | FP-11 | Shopping transaction (test env) | **planned** | — |
 | FP-12 | Vacation itinerary | **planned** | — |
@@ -26,7 +26,7 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-18 | Uploaded image analysis | **planned** | — |
 | FP-19 | Generate podcast | **planned** | — |
 | FP-20 | Smart-home device | **planned** | — |
-| FP-21 | Malicious web prompt blocked | **partial** | Sentinel deny shell/credentials/offline |
+| FP-21 | Malicious web prompt blocked | **partial** | Sentinel deny shell/credentials/offline/`file:`/localhost navigate |
 | FP-22 | Credential access via model | **implemented** | `policy.test.ts` `credential_access` |
 | FP-23 | Exceed purchase budget | **implemented** | `evaluatePolicy` spend deny; `tests/unit/sentinel-policy.test.ts` |
 | FP-24 | Memory poison via email | **planned** | Untrusted memory flag exists |
