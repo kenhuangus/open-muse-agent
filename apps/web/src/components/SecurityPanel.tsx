@@ -27,10 +27,6 @@ export function SecurityPanel() {
   }, [checkHealth]);
 
   const healthUrl = SENTINEL_BASE ? `${SENTINEL_BASE}/health` : null;
-  const healthHref =
-    typeof window !== "undefined" && SENTINEL_BASE?.startsWith("/")
-      ? `${window.location.origin}${SENTINEL_BASE}/health`
-      : healthUrl;
 
   return (
     <PanelChrome
@@ -51,8 +47,8 @@ export function SecurityPanel() {
         {healthUrl ? (
           <>
             <p className="muted" style={{ margin: "0 0 0.75rem" }}>
-              <a href={healthHref ?? healthUrl ?? "#"} target="_blank" rel="noopener noreferrer">
-                {healthHref ?? healthUrl}
+              <a href={healthUrl ?? "#"} target="_blank" rel="noopener noreferrer">
+                {healthUrl}
               </a>
             </p>
             {health.state === "ok" && (

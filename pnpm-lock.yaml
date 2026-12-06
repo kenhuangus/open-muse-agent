@@ -142,6 +142,9 @@ importers:
       '@open-muse/agent-runtime':
         specifier: workspace:*
         version: link:../../packages/agent-runtime
+      '@open-muse/connectors':
+        specifier: workspace:*
+        version: link:../../packages/connectors
       '@open-muse/memory':
         specifier: workspace:*
         version: link:../../packages/memory

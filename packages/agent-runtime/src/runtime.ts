@@ -7,7 +7,7 @@ import {
 import { Type } from "typebox";
 import type { ToolActionRequest, ToolActionResponse } from "@open-muse/shared";
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -17,8 +17,11 @@ export type SentinelEvaluateFn = (
 
 export interface AgentRuntimeConfig {
   cwd: string;
+  /** Pi home (e.g. ~/.pi/agent) — only models.json is copied; extensions are not loaded in API. */
   agentDir?: string;
   modelId: string;
+  /** Pi models.json provider id (e.g. spark-inkling). Autodetected when agentDir is set. */
+  modelProviderId?: string;
   llmBaseUrl: string;
   llmApiKey: string;
   thinkingLevel?: "minimal" | "low" | "medium" | "high" | "xhigh";
@@ -46,10 +49,15 @@ async function resolveModelRuntime(config: AgentRuntimeConfig): Promise<{
   modelRuntime: ModelRuntime;
   agentDir: string;
 }> {
-  const agentDir = config.agentDir ?? join(tmpdir(), "open-muse-pi-agent");
+  const modelsSourceDir = config.agentDir;
+  const agentDir = modelsSourceDir
+    ? join(config.cwd, "data", "pi-agent-runtime")
+    : join(tmpdir(), "open-muse-pi-agent");
   await mkdir(agentDir, { recursive: true });
-  if (!config.agentDir) {
-    const modelsPath = join(agentDir, "models.json");
+  const modelsPath = join(agentDir, "models.json");
+  if (modelsSourceDir) {
+    await copyFile(join(modelsSourceDir, "models.json"), modelsPath);
+  } else {
     await writeFile(
       modelsPath,
       JSON.stringify(
@@ -74,6 +82,25 @@ async function resolveModelRuntime(config: AgentRuntimeConfig): Promise<{
     refreshOnCreate: false,
   });
   return { modelRuntime, agentDir };
+}
+
+async function resolveModelProviderId(
+  agentDir: string,
+  modelId: string,
+  explicit?: string
+): Promise<string> {
+  if (explicit) return explicit;
+  try {
+    const raw = JSON.parse(await readFile(join(agentDir, "models.json"), "utf8")) as {
+      providers?: Record<string, { models?: { id: string }[] }>;
+    };
+    for (const [providerId, provider] of Object.entries(raw.providers ?? {})) {
+      if (provider.models?.some((m) => m.id === modelId)) return providerId;
+    }
+  } catch {
+    /* fall through */
+  }
+  return "local";
 }
 
 export class OpenMuseAgentRuntime {
@@ -145,10 +172,15 @@ export class OpenMuseAgentRuntime {
     });
 
     const { modelRuntime, agentDir } = await resolveModelRuntime(this.config);
-    const model = modelRuntime.getModel("local", this.config.modelId);
+    const providerId = await resolveModelProviderId(
+      agentDir,
+      this.config.modelId,
+      this.config.modelProviderId
+    );
+    const model = modelRuntime.getModel(providerId, this.config.modelId);
     if (!model) {
       throw new Error(
-        `Local model ${this.config.modelId} not found. Check LLM_BASE_URL and models.json.`
+        `Model ${this.config.modelId} not found under provider "${providerId}". Check PI_AGENT_DIR / models.json.`
       );
     }
 

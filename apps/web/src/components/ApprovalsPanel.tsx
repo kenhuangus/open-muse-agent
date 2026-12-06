@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiGetOptional } from "@/lib/api";
+import { apiGetOptional, apiPost } from "@/lib/api";
 import { PanelChrome } from "@/components/PanelChrome";
 
 export interface ApprovalRow {
@@ -69,7 +69,7 @@ export function ApprovalsPanel() {
         <ul className="card-list">
           {state.rows.map((row) => (
             <li key={row.id} className="card">
-              <ApprovalCard row={row} />
+              <ApprovalCard row={row} onDecided={refresh} />
             </li>
           ))}
         </ul>
@@ -78,7 +78,7 @@ export function ApprovalsPanel() {
   );
 }
 
-function ApprovalCard({ row }: { row: ApprovalRow }) {
+function ApprovalCard({ row, onDecided }: { row: ApprovalRow; onDecided: () => void }) {
   const actionSummary =
     typeof row.action?.type === "string"
       ? String(row.action.type)
@@ -99,10 +99,18 @@ function ApprovalCard({ row }: { row: ApprovalRow }) {
       )}
       <pre className="code-block">{actionSummary}</pre>
       <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
-        <button type="button" className="btn btn--ghost btn--sm" disabled>
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm"
+          onClick={() => void apiPost(`/api/v1/approvals/${row.id}/approve`, {}).then(onDecided)}
+        >
           Approve
         </button>
-        <button type="button" className="btn btn--ghost btn--sm" disabled>
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm"
+          onClick={() => void apiPost(`/api/v1/approvals/${row.id}/deny`, {}).then(onDecided)}
+        >
           Deny
         </button>
       </div>

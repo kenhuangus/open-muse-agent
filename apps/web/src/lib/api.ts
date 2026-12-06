@@ -6,9 +6,26 @@ function apiBase(): string {
   return process.env.NEXT_PUBLIC_OPEN_MUSE_API_URL ?? "http://localhost:8787";
 }
 
+async function readApiError(res: Response): Promise<string> {
+  const text = await res.text();
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith("{")) {
+    try {
+      const j = JSON.parse(text) as { message?: string; error?: string };
+      return j.message ?? j.error ?? text;
+    } catch {
+      /* fall through */
+    }
+  }
+  if (trimmed.startsWith("<!DOCTYPE") || text.includes("__NEXT_DATA__")) {
+    return "UI proxy error on /api-backend. Restart `pnpm --filter @open-muse/web dev` and set OPEN_MUSE_API_URL to the API (e.g. http://127.0.0.1:8787).";
+  }
+  return text.slice(0, 800);
+}
+
 export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, { cache: "no-store" });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw new Error(await readApiError(res));
   return res.json() as Promise<T>;
 }
 
@@ -18,7 +35,17 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw new Error(await readApiError(res));
+  return res.json() as Promise<T>;
+}
+
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await readApiError(res));
   return res.json() as Promise<T>;
 }
 

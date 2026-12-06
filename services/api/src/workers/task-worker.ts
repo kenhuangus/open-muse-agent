@@ -10,6 +10,7 @@ import { TaskRepository } from "../tasks/task-repository.js";
 import { writeArtifactMarkdown } from "../artifacts/store.js";
 import { TASK_QUEUE, bullmqOpts } from "@open-muse/scheduler";
 import { probeLlmHealth } from "../lib/llm-probe.js";
+import type { SystemFlags } from "../lib/system-flags.js";
 
 export interface TaskJobData {
   taskId: string;
@@ -20,6 +21,7 @@ export function startTaskWorker(deps: {
   config: AppConfig;
   pool: Pool;
   redis: Redis;
+  systemFlags: SystemFlags;
 }): Worker<TaskJobData> {
   const tasks = new TaskRepository(deps.pool);
   const memory = new MemoryService({
@@ -27,7 +29,7 @@ export function startTaskWorker(deps: {
     embeddingDimensions: deps.config.embeddingDimensions,
   });
   const events = new EventBus(deps.redis);
-  const sentinel = createSentinelClient(deps.config.sentinelUrl);
+  const sentinel = createSentinelClient(deps.config.sentinelUrl, deps.systemFlags);
   const runtimeCwd = process.cwd();
 
   return new Worker<TaskJobData>(
@@ -56,6 +58,21 @@ export function startTaskWorker(deps: {
         taskId,
       });
       await tasks.saveCheckpoint(task);
+
+      const flags = await deps.systemFlags.get();
+      if (flags.emergencyStop) {
+        await tasks.updateState(taskId, ownerId, {
+          state: "PAUSED",
+          outcome: "Paused: emergency stop active",
+        });
+        await events.publish({
+          type: "task.updated",
+          payload: { taskId, state: "PAUSED", reason: "emergency_stop" },
+          userId: ownerId,
+          taskId,
+        });
+        return;
+      }
 
       if (
         process.env.OPEN_MUSE_E2E === "1" ||

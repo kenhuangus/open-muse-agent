@@ -30,12 +30,17 @@ export function resolveModelId(configuredId: string, available: string[]): strin
   if (available.length === 0) return null;
   if (available.includes(configuredId)) return configuredId;
   const lower = configuredId.toLowerCase();
-  const byPartial = available.find(
-    (id) =>
-      id.toLowerCase() === lower ||
-      id.toLowerCase().includes("inkling") ||
-      id.toLowerCase().includes(lower.replace(/_/g, "-"))
-  );
+  const normalized = lower.replace(/_/g, "-");
+  if (normalized.includes("pi")) {
+    const piAlias = available.find(
+      (id) => id.toLowerCase() === "inkling-pi" || id.toLowerCase().endsWith("-pi")
+    );
+    if (piAlias) return piAlias;
+  }
+  const byPartial = available.find((id) => {
+    const l = id.toLowerCase();
+    return l === normalized || l.includes(normalized) || normalized.includes(l);
+  });
   if (byPartial) return byPartial;
   return available[0] ?? null;
 }
