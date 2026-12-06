@@ -26,9 +26,11 @@ Full test gate: `make test` (root unit/integration + package vitest suites).
 - API: `http://localhost:8787`
 - Web: `http://localhost:3001` (avoids port clashes with other dev servers on `:3000`)
 
-Point `SPARK_LLM_BASE_URL` (or `LLM_BASE_URL`) at Inkling on DGX Spark (`http://<spark-host>:8080/v1`, model alias `inkling-2-mini-pi`). Use **Agent → Talk to the agent** for sync chat, or **Run in background** for full tasks. Pi reads `~/.pi/agent/models.json` when `PI_AGENT_DIR` is set.
+Point `SPARK_LLM_BASE_URL` (or `LLM_BASE_URL`) at Inkling on DGX Spark (vLLM at `http://<spark-lan-ip>:8888/v1`, model **`inkling-pi`** — Inkling-2-Mini Pi-Adapted). Set `PI_AGENT_DIR` to your Pi agent dir so Open-Muse uses the same `models.json` as `pi`. Use **Chat** for sync messages or **Run in background** for full tasks.
 
 Live Spark test (API + Sentinel running on Spark, `OPEN_MUSE_E2E` unset): `OPEN_MUSE_SPARK_TEST=1 pnpm test:spark`
+
+**UI QA (local):** `pnpm test:ui-smoke` (web `:3001` + API `:8787`). Prefer `cd apps/web && pnpm build && pnpm start:prod` over `next dev` (stable `/api-backend` rewrites).
 
 ## Repository layout
 

@@ -1,12 +1,15 @@
 import type { ToolActionRequest, ToolActionResponse } from "@open-muse/shared";
 import { randomUUID } from "node:crypto";
 
-const SPEND_LIMIT_CENTS = Number(process.env.OPEN_MUSE_SPEND_LIMIT_CENTS ?? 50_000);
+function spendLimitCents(): number {
+  return Number(process.env.OPEN_MUSE_SPEND_LIMIT_CENTS ?? 50_000);
+}
 
 export function evaluatePolicy(
   req: ToolActionRequest,
   ctx: { offlineMode: boolean; auditLogId: string }
 ): ToolActionResponse {
+  const SPEND_LIMIT_CENTS = spendLimitCents();
   const base = {
     requestId: req.requestId,
     auditLogId: ctx.auditLogId,

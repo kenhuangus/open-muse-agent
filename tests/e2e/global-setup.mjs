@@ -1,4 +1,6 @@
 import { execSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import path from "node:path";
 import pg from "pg";
 
 const repoRoot = process.cwd();
@@ -41,5 +43,26 @@ export default async function globalSetup() {
     cwd: repoRoot,
     stdio: "inherit",
     env: { ...process.env, DATABASE_URL: databaseUrl },
+  });
+
+  const apiPort = process.env.OPEN_MUSE_E2E_API_PORT ?? "8791";
+  const webPort = process.env.OPEN_MUSE_E2E_WEB_PORT ?? "3002";
+  const sentinelPort = process.env.OPEN_MUSE_E2E_SENTINEL_PORT ?? "8792";
+  const webEnv = {
+    ...process.env,
+    OPEN_MUSE_WEB_DIST_DIR: ".next-e2e",
+    OPEN_MUSE_API_URL: `http://127.0.0.1:${apiPort}`,
+    OPEN_MUSE_SENTINEL_URL: `http://127.0.0.1:${sentinelPort}`,
+    NEXT_PUBLIC_OPEN_MUSE_API_URL: `http://127.0.0.1:${apiPort}`,
+    NEXT_PUBLIC_SENTINEL_URL: `http://127.0.0.1:${sentinelPort}`,
+  };
+  execSync("pnpm --filter @open-muse/api build", { cwd: repoRoot, stdio: "inherit" });
+  execSync("pnpm --filter @open-muse/sentinel build", { cwd: repoRoot, stdio: "inherit" });
+  const webNextDir = path.join(repoRoot, "apps", "web", ".next-e2e");
+  rmSync(webNextDir, { recursive: true, force: true });
+  execSync("pnpm --filter @open-muse/web exec next build", {
+    cwd: repoRoot,
+    stdio: "inherit",
+    env: webEnv,
   });
 }

@@ -54,11 +54,12 @@ export default defineConfig({
     },
     {
       command: `pnpm --filter @open-muse/web exec next start -p ${WEB_PORT}`,
-      url: `http://127.0.0.1:${WEB_PORT}/api/health`,
+      url: `http://127.0.0.1:${WEB_PORT}/`,
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 180_000,
       env: {
         ...process.env,
+        OPEN_MUSE_WEB_DIST_DIR: ".next-e2e",
         OPEN_MUSE_API_URL: `http://127.0.0.1:${API_PORT}`,
         OPEN_MUSE_SENTINEL_URL: `http://127.0.0.1:${SENTINEL_PORT}`,
         NEXT_PUBLIC_OPEN_MUSE_API_URL: `http://127.0.0.1:${API_PORT}`,

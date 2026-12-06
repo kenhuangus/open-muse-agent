@@ -26,9 +26,10 @@ import { registerApprovalRoutes } from "./routes/approvals.js";
 import { registerAgentRoutes } from "./routes/agent.js";
 import { corsOriginDelegate } from "./cors.js";
 import { probeLlmHealth } from "./lib/llm-probe.js";
-import { museEnvBool } from "./env.js";
 import { PRODUCT_NAME } from "@open-muse/shared";
 import { createSentinelClient } from "./lib/sentinel-client.js";
+import { SystemFlags } from "./lib/system-flags.js";
+import { registerConnectorRoutes } from "./routes/connectors.js";
 
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
@@ -40,8 +41,9 @@ const memory = new MemoryService({
 const tasks = new TaskRepository(pool);
 const events = new EventBus(redis);
 const taskQueue = new Queue<TaskJobData>(TASK_QUEUE_NAME, bullmqOpts(redis));
+const systemFlags = new SystemFlags(redis);
 
-startTaskWorker({ config, pool, redis });
+startTaskWorker({ config, pool, redis, systemFlags });
 const recovered = await recoverInterruptedTasks({
   tasks,
   taskQueue,
@@ -69,20 +71,46 @@ app.get("/api/v1/system/status", async () => {
     apiKey: config.llmApiKey,
     configuredModelId: config.llmModelId,
   });
+  const flags = await systemFlags.get();
   return {
-    emergencyStop:
-      museEnvBool("OPEN_MUSE_EMERGENCY_STOP", "OPEN_MUST_EMERGENCY_STOP"),
-    offlineMode: museEnvBool("OPEN_MUSE_OFFLINE_MODE", "OPEN_MUST_OFFLINE_MODE"),
+    emergencyStop: flags.emergencyStop,
+    offlineMode: flags.offlineMode,
     productName: PRODUCT_NAME,
     llm,
   };
 });
 
-const sentinelClient = createSentinelClient(config.sentinelUrl);
+const flagsPatchSchema = z.object({
+  emergencyStop: z.boolean().optional(),
+  offlineMode: z.boolean().optional(),
+});
+
+app.patch("/api/v1/system/flags", async (req, reply) => {
+  const parsed = flagsPatchSchema.safeParse(req.body);
+  if (!parsed.success) return reply.status(400).send(parsed.error.flatten());
+  if (
+    parsed.data.emergencyStop === undefined &&
+    parsed.data.offlineMode === undefined
+  ) {
+    return reply.status(400).send({ error: "no_fields" });
+  }
+  const flags = await systemFlags.set(parsed.data);
+  if (flags.emergencyStop) {
+    await events.publish({
+      type: "system.emergency_stop",
+      payload: { active: true },
+      userId: config.defaultOwnerId,
+    });
+  }
+  return flags;
+});
+
+const sentinelClient = createSentinelClient(config.sentinelUrl, systemFlags);
 await registerAgentRoutes(app, {
   config,
   ownerId: config.defaultOwnerId,
   sentinel: sentinelClient,
+  systemFlags,
   cwd: process.cwd(),
 });
 
@@ -175,6 +203,7 @@ app.delete<{ Params: { id: string } }>("/api/v1/memories/:id", async (req, reply
 });
 
 await registerSchedulerRoutes(app, { scheduler, defaultOwnerId: config.defaultOwnerId });
+await registerConnectorRoutes(app, pool, config.defaultOwnerId);
 
 app.register(async (f) => {
   f.get("/ws/events", { websocket: true }, (socket) => {

@@ -14,6 +14,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@open-muse/shared": path.join(root, "packages/shared/src/index.ts"),
+      "@open-muse/memory": path.join(root, "packages/memory/src/index.ts"),
     },
   },
 });

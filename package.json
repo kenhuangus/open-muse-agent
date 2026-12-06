@@ -13,6 +13,7 @@
     "test:unit": "vitest run --config tests/vitest.config.ts",
     "test:integration": "vitest run --config tests/vitest.integration.config.ts",
     "test:spark": "vitest run --config tests/vitest.integration.config.ts tests/integration/spark-inkling-agent.test.ts",
+    "test:ui-smoke": "node scripts/ui-chat-smoke.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "lint": "pnpm -r run lint",

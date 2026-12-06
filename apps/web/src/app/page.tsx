@@ -7,6 +7,8 @@ import { MemoryPanel } from "@/components/MemoryPanel";
 import { ApprovalsPanel } from "@/components/ApprovalsPanel";
 import { SecurityPanel } from "@/components/SecurityPanel";
 import { SettingsPanel } from "@/components/SettingsPanel";
+import { SchedulesPanel } from "@/components/SchedulesPanel";
+import { ConnectorsPanel } from "@/components/ConnectorsPanel";
 import { ShellNav, type ShellTab } from "@/components/ShellNav";
 
 export default function HomePage() {
@@ -19,6 +21,8 @@ export default function HomePage() {
         {tab === "chat" && <AgentConsole />}
         {tab === "tasks" && <TaskMonitor />}
         {tab === "memory" && <MemoryPanel />}
+        {tab === "schedules" && <SchedulesPanel />}
+        {tab === "connectors" && <ConnectorsPanel />}
         {tab === "approvals" && <ApprovalsPanel />}
         {tab === "settings" && <SettingsPanel />}
         {tab === "security" && <SecurityPanel />}

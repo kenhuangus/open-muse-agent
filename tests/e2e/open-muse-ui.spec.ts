@@ -11,6 +11,8 @@ test.describe("Open-Muse web UI", () => {
     const tabs: { button: string; heading: RegExp }[] = [
       { button: "Tasks", heading: /Active tasks/ },
       { button: "Memory", heading: /Memory manager/ },
+      { button: "Schedules", heading: /Schedules/ },
+      { button: "Connectors", heading: /Connectors/ },
       { button: "Approvals", heading: /Approvals/ },
       { button: "Settings", heading: /Settings/ },
       { button: "Security", heading: /Security/ },
@@ -81,8 +83,8 @@ test.describe("Open-Muse web UI", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-    await expect(page.getByText("Emergency stop", { exact: false })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText("Offline mode", { exact: false })).toBeVisible();
+    await expect(page.getByText("Emergency stop", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Offline mode", { exact: true })).toBeVisible();
   });
 
   test("security: Sentinel health when URL configured", async ({ page }) => {
@@ -93,6 +95,44 @@ test.describe("Open-Muse web UI", () => {
     await expect(page.locator("pre.code-block")).toContainText('"ok": true', {
       timeout: 20_000,
     });
+  });
+
+  test("schedules: create weekly cron job", async ({ page, request }) => {
+    const tag = unique();
+    const res = await request.post("/api-backend/api/v1/schedules", {
+      data: {
+        name: `E2E schedule ${tag}`,
+        cron: "0 9 * * 5",
+        enabled: true,
+        payload: {
+          title: `Weekly ${tag}`,
+          objective: `Research digest ${tag}`,
+          runInBackground: true,
+        },
+      },
+    });
+    expect(res.ok()).toBeTruthy();
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Schedules", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Schedules" })).toBeVisible();
+    await expect(page.getByText(`E2E schedule ${tag}`)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("system: emergency stop blocks E2E chat stub path check", async ({ request }) => {
+    try {
+      await request.patch("/api-backend/api/v1/system/flags", {
+        data: { emergencyStop: true },
+      });
+      const chat = await request.post("/api-backend/api/v1/agent/chat", {
+        data: { message: "hello" },
+      });
+      expect(chat.status()).toBe(503);
+    } finally {
+      await request.patch("/api-backend/api/v1/system/flags", {
+        data: { emergencyStop: false },
+      });
+    }
   });
 
   test("approvals: list endpoint (empty ok)", async ({ page, request }) => {

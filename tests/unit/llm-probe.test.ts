@@ -8,6 +8,12 @@ describe("resolveModelId", () => {
     );
   });
 
+  it("prefers inkling-pi when configured id names Pi", () => {
+    expect(
+      resolveModelId("inkling-2-mini-pi", ["inkling-2-mini", "inkling-pi"])
+    ).toBe("inkling-pi");
+  });
+
   it("matches inkling alias on Spark", () => {
     expect(resolveModelId("inkling-2-mini-pi", ["gguf-inkling-2-mini-pi-q6"])).toBe(
       "gguf-inkling-2-mini-pi-q6"
