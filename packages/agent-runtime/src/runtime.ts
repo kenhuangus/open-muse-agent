@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { createBrowserNavigateTool } from "./browser-tool.js";
+import { createBrowserTools } from "./browser-tool.js";
 
 export type SentinelEvaluateFn = (
   request: ToolActionRequest
@@ -187,10 +187,12 @@ export class OpenMuseAgentRuntime {
       );
     }
 
-    const customTools = [httpFetchTool];
+    const customTools: Array<typeof httpFetchTool | ReturnType<typeof createBrowserTools>[number]> = [
+      httpFetchTool,
+    ];
     if (this.config.browserServiceUrl) {
       customTools.push(
-        createBrowserNavigateTool({
+        ...createBrowserTools({
           browserBaseUrl: this.config.browserServiceUrl,
           userId,
           agentId,

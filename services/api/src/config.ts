@@ -33,6 +33,7 @@ export function loadConfig() {
       | "xhigh",
     piAgentDir: process.env.PI_AGENT_DIR || undefined,
     artifactPath: process.env.ARTIFACT_STORAGE_PATH ?? "./data/artifacts",
+    skillsPath: process.env.OPEN_MUSE_SKILLS_PATH ?? "./data/skills",
     embeddingDimensions: Number(process.env.EMBEDDING_DIMENSIONS ?? 1024),
     defaultOwnerId:
       museEnv(muse("DEFAULT_OWNER_ID"), must("DEFAULT_OWNER_ID")) ?? "owner",
