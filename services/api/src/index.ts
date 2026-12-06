@@ -32,6 +32,7 @@ import { SystemFlags } from "./lib/system-flags.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerBrowserRoutes } from "./routes/browser.js";
 import { registerArtifactRoutes } from "./routes/artifacts.js";
+import { registerSkillRoutes } from "./routes/skills.js";
 
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
@@ -214,6 +215,7 @@ await registerArtifactRoutes(app, {
   artifactPath: config.artifactPath,
   defaultOwnerId: config.defaultOwnerId,
 });
+await registerSkillRoutes(app, { skillsRoot: config.skillsPath });
 
 app.register(async (f) => {
   f.get("/ws/events", { websocket: true }, (socket) => {

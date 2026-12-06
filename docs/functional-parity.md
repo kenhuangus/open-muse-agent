@@ -12,16 +12,16 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-04 | Weekly research schedule | **implemented** | Schedules UI + `tests/e2e/open-muse-ui.spec.ts` cron create |
 | FP-05 | Review unread email | **planned** | Gmail connector sandbox only |
 | FP-06 | Meeting with participants | **planned** | Calendar connector stub |
-| FP-07 | Multi-page web form | **partial** | Browser service + Pi `openmuse_browser_navigate`; form automation still thin |
+| FP-07 | Multi-page web form | **implemented** | Pi navigate/click/type tools + browser service Sentinel gates |
 | FP-08 | Research report DOCX/PDF | **implemented** | `artifacts/formats.ts` + `/api/v1/artifacts/export`; task worker emits PDF/DOCX |
-| FP-09 | Financial spreadsheet analysis | **partial** | CSV analyze API + `tests/unit/spreadsheet-worker.test.ts` |
+| FP-09 | Financial spreadsheet analysis | **implemented** | CSV analyze API + `tests/unit/spreadsheet-worker.test.ts` |
 | FP-10 | Product comparison | **planned** | — |
 | FP-11 | Shopping transaction (test env) | **planned** | — |
 | FP-12 | Vacation itinerary | **planned** | — |
 | FP-13 | Personal expense Space | **planned** | — |
 | FP-14 | Business intelligence Space | **planned** | — |
 | FP-15 | Build web application | **planned** | — |
-| FP-16 | Teach new workflow (skill) | **partial** | `@open-muse/skills` loader; no user teach API |
+| FP-16 | Teach new workflow (skill) | **partial** | `/api/v1/skills` list/validate/create; UI teach flow pending |
 | FP-17 | Voice conversation | **partial** | Browser mic + read-aloud in chat; `apps/web/src/lib/voice.ts`; server STT/TTS in Phase D5 |
 | FP-18 | Uploaded image analysis | **planned** | — |
 | FP-19 | Generate podcast | **planned** | — |
