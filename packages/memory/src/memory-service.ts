@@ -90,6 +90,7 @@ export class MemoryService {
          WHERE m.owner_id = $1
            AND ($6::text[] IS NULL OR m.kind = ANY($6))
            AND ($7::text IS NULL OR m.namespace = $7)
+           AND ($9::boolean IS NOT TRUE OR COALESCE((m.source->>'trusted')::boolean, false) = true)
          ORDER BY score DESC
          LIMIT $8`,
         [
@@ -101,6 +102,7 @@ export class MemoryService {
           q.kinds ?? null,
           q.namespace ?? null,
           limit,
+          q.trustedOnly ?? false,
         ]
       );
       return r.rows.map((row) => ({
@@ -118,9 +120,10 @@ export class MemoryService {
          AND to_tsvector('english', m.content) @@ plainto_tsquery('english', $2)
          AND ($3::text[] IS NULL OR m.kind = ANY($3))
          AND ($4::text IS NULL OR m.namespace = $4)
+         AND ($6::boolean IS NOT TRUE OR COALESCE((m.source->>'trusted')::boolean, false) = true)
        ORDER BY score DESC
        LIMIT $5`,
-      [ownerId, q.query, q.kinds ?? null, q.namespace ?? null, limit]
+      [ownerId, q.query, q.kinds ?? null, q.namespace ?? null, limit, q.trustedOnly ?? false]
     );
     return r.rows.map((row) => ({
       memory: rowToMemory(row),

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { SystemFlags } from "../../services/api/src/lib/system-flags.js";
 
 function mockRedis(store = new Map<string, string>()) {
@@ -12,6 +12,11 @@ function mockRedis(store = new Map<string, string>()) {
 }
 
 describe("SystemFlags", () => {
+  beforeEach(() => {
+    delete process.env.OPEN_MUSE_E2E;
+    delete process.env.OPEN_MUST_E2E;
+  });
+
   it("reads redis overrides ahead of env defaults", async () => {
     const redis = mockRedis(new Map([["open-muse:flags:emergency_stop", "1"]]));
     const flags = new SystemFlags(redis as never);

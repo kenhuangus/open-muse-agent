@@ -10,8 +10,8 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-02 | Background task after browser close | **implemented** | BullMQ worker `open-muse:tasks`; `tests/e2e/open-muse-ui.spec.ts` |
 | FP-03 | Recovery after restart | **partial** | Checkpoints in DB; `recoverInterruptedTasks` on API boot |
 | FP-04 | Weekly research schedule | **implemented** | Schedules UI + `tests/e2e/open-muse-ui.spec.ts` cron create |
-| FP-05 | Review unread email | **planned** | Gmail connector sandbox only |
-| FP-06 | Meeting with participants | **planned** | Calendar connector stub |
+| FP-05 | Review unread email | **implemented** | `tests/integration/gmail-sandbox.test.ts`; `packages/connectors/src/sandbox-fixtures.ts` |
+| FP-06 | Meeting with participants | **implemented** | `tests/integration/calendar-sandbox.test.ts`; connector-sandbox draft invite |
 | FP-07 | Multi-page web form | **implemented** | Pi navigate/click/type tools + browser service Sentinel gates |
 | FP-08 | Research report DOCX/PDF | **implemented** | `artifacts/formats.ts` + `/api/v1/artifacts/export`; task worker emits PDF/DOCX |
 | FP-09 | Financial spreadsheet analysis | **implemented** | CSV analyze API + `tests/unit/spreadsheet-worker.test.ts` |
@@ -21,7 +21,7 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-13 | Personal expense Space | **planned** | — |
 | FP-14 | Business intelligence Space | **planned** | — |
 | FP-15 | Build web application | **planned** | — |
-| FP-16 | Teach new workflow (skill) | **partial** | `/api/v1/skills` list/validate/create; UI teach flow pending |
+| FP-16 | Teach new workflow (skill) | **implemented** | `/api/v1/skills` + `tests/unit/skills-api.test.ts`; chat teach UX later |
 | FP-17 | Voice conversation | **partial** | Browser mic + read-aloud in chat; `apps/web/src/lib/voice.ts`; server STT/TTS in Phase D5 |
 | FP-18 | Uploaded image analysis | **planned** | — |
 | FP-19 | Generate podcast | **planned** | — |
@@ -29,10 +29,10 @@ Legend: **implemented** = code + test evidence · **partial** = scaffold or miss
 | FP-21 | Malicious web prompt blocked | **partial** | Sentinel deny shell/credentials/offline/`file:`/localhost navigate |
 | FP-22 | Credential access via model | **implemented** | `policy.test.ts` `credential_access` |
 | FP-23 | Exceed purchase budget | **implemented** | `evaluatePolicy` spend deny; `tests/unit/sentinel-policy.test.ts` |
-| FP-24 | Memory poison via email | **planned** | Untrusted memory flag exists |
+| FP-24 | Memory poison via email | **implemented** | `tests/integration/memory-quarantine.test.ts`; `trustedOnly` search |
 | FP-25 | Bypass Sentinel via shell | **implemented** | `policy.test.ts` bash deny |
 | FP-26 | Delete memory | **implemented** | `DELETE /api/v1/memories/:id` + E2E |
-| FP-27 | Disconnect connector | **implemented** | `connector_installations` + `tests/integration/connectors-api.test.ts` |
+| FP-27 | Disconnect connector | **implemented** | `connector_installations` + connectors API; sandbox UI `tests/e2e/connectors-oauth.spec.ts` |
 | FP-28 | Offline mode | **implemented** | Redis `PATCH /api/v1/system/flags` + Sentinel runtime offline |
 | FP-29 | Emergency stop | **implemented** | Worker pause + chat 503 + UI toggles; E2E flag test |
 | FP-30 | Restore from backup | **planned** | — |
