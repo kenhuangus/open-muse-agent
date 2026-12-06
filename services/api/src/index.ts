@@ -30,6 +30,8 @@ import { PRODUCT_NAME } from "@open-muse/shared";
 import { createSentinelClient } from "./lib/sentinel-client.js";
 import { SystemFlags } from "./lib/system-flags.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
+import { registerBrowserRoutes } from "./routes/browser.js";
+import { registerArtifactRoutes } from "./routes/artifacts.js";
 
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
@@ -204,6 +206,14 @@ app.delete<{ Params: { id: string } }>("/api/v1/memories/:id", async (req, reply
 
 await registerSchedulerRoutes(app, { scheduler, defaultOwnerId: config.defaultOwnerId });
 await registerConnectorRoutes(app, pool, config.defaultOwnerId);
+await registerBrowserRoutes(app, {
+  browserServiceUrl: config.browserServiceUrl,
+  defaultOwnerId: config.defaultOwnerId,
+});
+await registerArtifactRoutes(app, {
+  artifactPath: config.artifactPath,
+  defaultOwnerId: config.defaultOwnerId,
+});
 
 app.register(async (f) => {
   f.get("/ws/events", { websocket: true }, (socket) => {

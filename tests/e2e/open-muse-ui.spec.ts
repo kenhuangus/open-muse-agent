@@ -105,9 +105,11 @@ test.describe("Open-Muse web UI", () => {
     await page.getByRole("button", { name: "Security", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Security" })).toBeVisible();
     await expect(page.getByText("Sentinel boundary")).toBeVisible();
-    await expect(page.locator("pre.code-block")).toContainText('"ok": true', {
-      timeout: 20_000,
-    });
+    await expect(page.getByText("Browser supervision")).toBeVisible();
+    await expect(page.locator("pre.code-block").filter({ hasText: "open-muse-sentinel" })).toContainText(
+      '"ok": true',
+      { timeout: 20_000 }
+    );
   });
 
   test("schedules: create weekly cron job", async ({ page, request }) => {
