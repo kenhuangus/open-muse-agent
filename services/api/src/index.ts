@@ -34,10 +34,14 @@ import { registerBrowserRoutes } from "./routes/browser.js";
 import { registerArtifactRoutes } from "./routes/artifacts.js";
 import { registerSkillRoutes } from "./routes/skills.js";
 import { registerConnectorSandboxRoutes } from "./routes/connector-sandbox.js";
+import { registerCredentialRoutes } from "./routes/credentials.js";
+import { CredentialVault } from "@open-muse/credentials";
+import { PgCredentialStore } from "./lib/pg-credential-store.js";
 
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
 const redis = new Redis(config.redisUrl, { maxRetriesPerRequest: null });
+const credentialVault = new CredentialVault(new PgCredentialStore(pool));
 const memory = new MemoryService({
   pool,
   embeddingDimensions: config.embeddingDimensions,
@@ -225,6 +229,21 @@ await registerArtifactRoutes(app, {
 });
 await registerSkillRoutes(app, { skillsRoot: config.skillsPath });
 await registerConnectorSandboxRoutes(app);
+registerCredentialRoutes(app, {
+  vault: credentialVault,
+  defaultOwnerId: config.defaultOwnerId,
+});
+
+app.get("/api/v1/audit", async (req) => {
+  const q = req.query as { limit?: string };
+  const limit = Math.min(Number(q.limit ?? 50), 200);
+  const root = config.sentinelUrl.replace(/\/$/, "");
+  const res = await fetch(`${root}/v1/audit?limit=${limit}`);
+  if (!res.ok) {
+    return { entries: [], error: `sentinel_audit_${res.status}` };
+  }
+  return res.json();
+});
 
 app.register(async (f) => {
   f.get("/ws/events", { websocket: true }, (socket) => {
