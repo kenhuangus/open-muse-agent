@@ -69,14 +69,32 @@ export function evaluatePolicy(
     };
   }
 
-  if (req.actionType === "http_get" && req.targetResource.startsWith("http")) {
-    try {
-      const u = new URL(req.targetResource);
-      if (u.protocol !== "http:" && u.protocol !== "https:") {
-        return { ...base, decision: "DENY", denialReason: "Invalid URL scheme" };
+  if (
+    req.actionType === "http_get" ||
+    req.actionType === "browser_navigate" ||
+    req.toolId === "openmuse_browser"
+  ) {
+    const target = req.targetResource;
+    if (target.startsWith("file:") || target.startsWith("javascript:")) {
+      return { ...base, decision: "DENY", denialReason: "Blocked URL scheme" };
+    }
+    if (target.startsWith("http")) {
+      try {
+        const u = new URL(target);
+        const host = u.hostname.toLowerCase();
+        if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".internal")) {
+          return {
+            ...base,
+            decision: "DENY",
+            denialReason: "Navigation to local/internal hosts is not permitted",
+          };
+        }
+        if (u.protocol !== "http:" && u.protocol !== "https:") {
+          return { ...base, decision: "DENY", denialReason: "Invalid URL scheme" };
+        }
+      } catch {
+        return { ...base, decision: "DENY", denialReason: "Malformed URL" };
       }
-    } catch {
-      return { ...base, decision: "DENY", denialReason: "Malformed URL" };
     }
   }
 

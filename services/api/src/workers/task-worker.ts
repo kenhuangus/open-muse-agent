@@ -122,6 +122,7 @@ export function startTaskWorker(deps: {
         llmApiKey: deps.config.llmApiKey,
         thinkingLevel: deps.config.llmThinkingLevel,
         sentinel,
+        browserServiceUrl: deps.config.browserServiceUrl,
         userId: ownerId,
         taskId,
       });

@@ -80,6 +80,7 @@ export async function registerAgentRoutes(
       llmApiKey: deps.config.llmApiKey,
       thinkingLevel: deps.config.llmThinkingLevel,
       sentinel: deps.sentinel,
+      browserServiceUrl: deps.config.browserServiceUrl,
       userId: deps.ownerId,
       systemPromptSuffix: `You are Open-Muse on DGX Spark (Inkling via Pi). 
 Answer the user directly and concisely. Use tools only when the message requires fetching a URL.`,

@@ -136,3 +136,7 @@ OPEN_MUSE_SPARK_TEST=1 pnpm test:spark
 - **Active long-running goal:** Phases **B → F** per `docs/PHASE_GOALS.md` — each phase must pass its **phase test gate** before merge; update `functional-parity.md` with evidence.
 
 Recommended pull order: **B** → **C** (+ partial **E** credentials/OPA) → **E** (ops) → **D** → **F** sign-off.
+
+### Ship to GitHub (default)
+
+After each phase passes its gate in `docs/PHASE_GOALS.md`: full test → fix bugs → PR → merge to `main`. See `AGENTS.md` **Phase delivery**.

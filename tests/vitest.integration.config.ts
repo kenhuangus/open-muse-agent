@@ -15,6 +15,7 @@ export default defineConfig({
     alias: {
       "@open-muse/shared": path.join(root, "packages/shared/src/index.ts"),
       "@open-muse/memory": path.join(root, "packages/memory/src/index.ts"),
+      "@open-muse/sentinel/policy": path.join(root, "services/sentinel/src/policy.ts"),
     },
   },
 });
