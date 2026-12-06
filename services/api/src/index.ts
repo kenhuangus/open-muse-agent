@@ -37,6 +37,7 @@ import { registerConnectorSandboxRoutes } from "./routes/connector-sandbox.js";
 import { registerCredentialRoutes } from "./routes/credentials.js";
 import { registerBackupRoutes } from "./routes/backup.js";
 import { registerDevAuthRoutes } from "./routes/dev-auth.js";
+import { registerPhaseDRoutes } from "./routes/phase-d.js";
 import { CredentialVault } from "@open-muse/credentials";
 import { PgCredentialStore } from "./lib/pg-credential-store.js";
 import { incCounter, renderPrometheus } from "./lib/metrics.js";
@@ -248,6 +249,11 @@ registerBackupRoutes(app, {
   backupRoot: process.env.OPEN_MUSE_BACKUP_PATH ?? "./data/backups",
 });
 registerDevAuthRoutes(app);
+registerPhaseDRoutes(app, {
+  pool,
+  defaultOwnerId: config.defaultOwnerId,
+  artifactPath: config.artifactPath,
+});
 
 app.get("/api/v1/audit", async (req) => {
   const q = req.query as { limit?: string };

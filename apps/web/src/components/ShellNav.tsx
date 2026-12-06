@@ -6,6 +6,7 @@ export type ShellTab =
   | "memory"
   | "schedules"
   | "connectors"
+  | "spaces"
   | "approvals"
   | "settings"
   | "security";
@@ -16,6 +17,7 @@ const ITEMS: { id: ShellTab; label: string; icon: string }[] = [
   { id: "memory", label: "Memory", icon: "◎" },
   { id: "schedules", label: "Schedules", icon: "⏱" },
   { id: "connectors", label: "Connectors", icon: "⇄" },
+  { id: "spaces", label: "Spaces", icon: "▢" },
   { id: "approvals", label: "Approvals", icon: "✓" },
   { id: "settings", label: "Settings", icon: "⚙" },
   { id: "security", label: "Security", icon: "⛨" },
