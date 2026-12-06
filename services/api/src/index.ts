@@ -35,8 +35,11 @@ import { registerArtifactRoutes } from "./routes/artifacts.js";
 import { registerSkillRoutes } from "./routes/skills.js";
 import { registerConnectorSandboxRoutes } from "./routes/connector-sandbox.js";
 import { registerCredentialRoutes } from "./routes/credentials.js";
+import { registerBackupRoutes } from "./routes/backup.js";
+import { registerDevAuthRoutes } from "./routes/dev-auth.js";
 import { CredentialVault } from "@open-muse/credentials";
 import { PgCredentialStore } from "./lib/pg-credential-store.js";
+import { incCounter, renderPrometheus } from "./lib/metrics.js";
 
 const config = loadConfig();
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
@@ -72,6 +75,11 @@ app.get("/health", async () => ({
   ok: true,
   service: "open-muse-api",
 }));
+
+app.get("/metrics", async (_req, reply) => {
+  reply.type("text/plain; version=0.0.4; charset=utf-8");
+  return renderPrometheus();
+});
 
 app.get("/api/v1/system/status", async () => {
   const llm = await probeLlmHealth({
@@ -162,6 +170,7 @@ app.post("/api/v1/tasks", async (req, reply) => {
     );
     await tasks.updateState(task.id, config.defaultOwnerId, { state: "READY" });
   }
+  incCounter("open_muse_tasks_total", { event: "created" });
   return reply.status(201).send(task);
 });
 
@@ -233,6 +242,12 @@ registerCredentialRoutes(app, {
   vault: credentialVault,
   defaultOwnerId: config.defaultOwnerId,
 });
+registerBackupRoutes(app, {
+  pool,
+  defaultOwnerId: config.defaultOwnerId,
+  backupRoot: process.env.OPEN_MUSE_BACKUP_PATH ?? "./data/backups",
+});
+registerDevAuthRoutes(app);
 
 app.get("/api/v1/audit", async (req) => {
   const q = req.query as { limit?: string };

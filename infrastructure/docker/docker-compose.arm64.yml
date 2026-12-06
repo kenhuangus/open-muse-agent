@@ -1,0 +1,17 @@
+# Overlay for DGX Spark / ARM64 hosts (E6).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.arm64.yml up -d
+services:
+  postgres:
+    platform: linux/arm64
+  redis:
+    platform: linux/arm64
+  opa:
+    platform: linux/arm64
+    volumes:
+      - ../../services/sentinel/opa/policies:/policies:ro
+  sentinel:
+    platform: linux/arm64
+  api:
+    platform: linux/arm64
+  web:
+    platform: linux/arm64
